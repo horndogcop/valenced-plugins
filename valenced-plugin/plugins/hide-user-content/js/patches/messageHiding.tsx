@@ -287,10 +287,11 @@ export function patchMessageHiding(): () => void {
   // when in images-only + hidden mode and attach reactive plugin state metadata.
   unpatches.push(
     getModules(
-      withProps<{ prototype: { generate: (data: any) => any } }>('prototype'),
+      withProps('generate'),
       mod => {
-        const proto = mod?.prototype as Record<string, any> | undefined
-        if (!proto || typeof proto.generate !== 'function' || !proto.getTextColor) return
+        const anyMod = mod as any
+        const proto = anyMod?.prototype ?? anyMod
+        if (!proto || typeof proto.generate !== 'function') return
 
         unpatches.push(
           instead(proto as Record<string, (...args: any[]) => any>, 'generate', ([data], orig) => {
@@ -325,7 +326,7 @@ export function patchMessageHiding(): () => void {
           }),
         )
       },
-      { max: 1 },
+      { max: 2 },
     ),
   )
 
